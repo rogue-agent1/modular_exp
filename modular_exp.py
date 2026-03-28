@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Modular exponentiation — fast power mod for cryptography."""
+"""modular_exp - Modular arithmetic operations."""
 import sys
 def mod_pow(base, exp, mod):
     result = 1; base %= mod
@@ -7,20 +7,19 @@ def mod_pow(base, exp, mod):
         if exp & 1: result = result * base % mod
         exp >>= 1; base = base * base % mod
     return result
-def mod_inv(a, m):
+def mod_inverse(a, m):
     g, x, _ = extended_gcd(a, m)
-    return x % m if g == 1 else None
+    if g != 1: return None
+    return x % m
 def extended_gcd(a, b):
     if a == 0: return b, 0, 1
     g, x, y = extended_gcd(b % a, a)
     return g, y - (b // a) * x, x
 if __name__ == "__main__":
-    if len(sys.argv) == 4:
-        b, e, m = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-        print(f"{b}^{e} mod {m} = {mod_pow(b, e, m)}")
+    if len(sys.argv) < 4: print("Usage: modular_exp <base> <exp> <mod> [--inverse]"); sys.exit(1)
+    b, e, m = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
+    if "--inverse" in sys.argv:
+        inv = mod_inverse(b, m)
+        print(f"{b}^(-1) mod {m} = {inv}" if inv else f"No inverse for {b} mod {m}")
     else:
-        print("Examples:")
-        for b, e, m in [(2,10,1000),(3,13,7),(7,256,13),(123456789,987654321,1000000007)]:
-            print(f"  {b}^{e} mod {m} = {mod_pow(b, e, m)}")
-        print(f"\n  Modular inverse of 3 mod 11 = {mod_inv(3, 11)}")
-        print(f"  Verification: 3 * {mod_inv(3, 11)} mod 11 = {3 * mod_inv(3, 11) % 11}")
+        print(f"{b}^{e} mod {m} = {mod_pow(b, e, m)}")
